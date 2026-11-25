@@ -1,0 +1,25 @@
+<header class="navbar">
+  <div class="nav-inner">
+    <a routerLink="/" class="brand">
+      <span class="logo">🚀</span>
+      <span>Space Launches PWA</span>
+    </a>
+
+    <nav class="nav-links">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Lanzamientos
+      </a>
+      <a routerLink="/notifications" routerLinkActive="active">
+        Notificaciones Push
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>

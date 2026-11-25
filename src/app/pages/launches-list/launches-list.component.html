@@ -1,0 +1,137 @@
+<section class="page-header">
+  <div>
+    <span class="eyebrow">Monitoreo en Tiempo Real + Offline</span>
+    <h1>Lanzamientos Espaciales</h1>
+    <p class="subtitle">
+      Catálogo consumido desde la API pública de SpaceX con soporte PWA y caché offline.
+    </p>
+  </div>
+
+  <div class="status-pill" [class.offline]="!isOnline()">
+    <span class="dot"></span>
+    {{ isOnline() ? 'Conectado (Online)' : 'Modo Sin Conexión (Offline)' }}
+  </div>
+</section>
+
+<section class="controls">
+  <div class="search-box">
+    <input
+      type="search"
+      placeholder="Buscar por misión, # de vuelo o detalle..."
+      [ngModel]="searchTerm()"
+      (ngModelChange)="searchTerm.set($event)"
+    />
+  </div>
+
+  <div class="filters" role="group" aria-label="Filtrar lanzamientos">
+    <button
+      type="button"
+      [class.active]="activeFilter() === 'all'"
+      (click)="setFilter('all')"
+    >
+      Todos
+    </button>
+    <button
+      type="button"
+      [class.active]="activeFilter() === 'upcoming'"
+      (click)="setFilter('upcoming')"
+    >
+      Próximos
+    </button>
+    <button
+      type="button"
+      [class.active]="activeFilter() === 'success'"
+      (click)="setFilter('success')"
+    >
+      Exitosos
+    </button>
+    <button
+      type="button"
+      [class.active]="activeFilter() === 'failed'"
+      (click)="setFilter('failed')"
+    >
+      Fallidos
+    </button>
+  </div>
+</section>
+
+@if (notifyFeedback()) {
+  <div class="toast-banner">
+    <span>{{ notifyFeedback() }}</span>
+    <button type="button" (click)="notifyFeedback.set(null)">Cerrar</button>
+  </div>
+}
+
+@if (loading()) {
+  <div class="state-card">
+    <div class="spinner"></div>
+    <p>Cargando lanzamientos desde la API REST...</p>
+  </div>
+} @else if (error()) {
+  <div class="state-card error">
+    <h3>Ocurrió un problema al cargar los datos</h3>
+    <p>{{ error() }}</p>
+    <button type="button" class="btn-primary" (click)="loadLaunches()">
+      Reintentar
+    </button>
+  </div>
+} @else if (filteredLaunches().length === 0) {
+  <div class="state-card">
+    <p>No se encontraron lanzamientos con el filtro actual.</p>
+  </div>
+} @else {
+  <div class="launches-grid">
+    @for (launch of filteredLaunches(); track launch.id) {
+      <article class="launch-card">
+        <div class="card-top">
+          @if (launch.links.patch.small) {
+            <img
+              [src]="launch.links.patch.small"
+              [alt]="'Insignia de ' + launch.name"
+              class="patch"
+              loading="lazy"
+            />
+          } @else {
+            <div class="patch placeholder">🚀</div>
+          }
+
+          <div class="meta">
+            <span class="flight-num">Vuelo #{{ launch.flight_number }}</span>
+            <h2>{{ launch.name }}</h2>
+            <time>{{ launch.date_utc | date: 'dd MMM yyyy, HH:mm' }} UTC</time>
+          </div>
+        </div>
+
+        <div class="badges">
+          @if (launch.upcoming) {
+            <span class="badge upcoming">Próximo</span>
+          } @else if (launch.success === true) {
+            <span class="badge success">Exitoso</span>
+          } @else if (launch.success === false) {
+            <span class="badge failed">Fallido</span>
+          } @else {
+            <span class="badge neutral">Sin estado</span>
+          }
+        </div>
+
+        <p class="details">
+          {{ launch.details || 'Sin descripción oficial registrada para esta misión.' }}
+        </p>
+
+        <div class="card-actions">
+          <a [routerLink]="['/launch', launch.id]" class="btn-secondary">
+            Ver detalle
+          </a>
+          <button
+            type="button"
+            class="btn-outline"
+            (click)="notifyLaunch(launch)"
+            title="Enviar notificación push sobre esta misión"
+          >
+            🔔 Alertar
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+}

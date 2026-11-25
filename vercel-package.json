@@ -1,0 +1,6 @@
+{
+  "name": "space-launches-pwa",
+  "scripts": {
+    "vercel-build": "npm run build"
+  }
+}
